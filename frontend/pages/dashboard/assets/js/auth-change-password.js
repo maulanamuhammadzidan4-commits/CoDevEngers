@@ -60,7 +60,7 @@
     }
     const { data } = await window.cdeSupabase.auth.getSession();
     if (!data.session) {
-      window.location.href = 'login.html';
+      window.location.replace('login.html');
       return;
     }
     try {
@@ -70,7 +70,7 @@
         return;
       }
       if (!profile.must_change_password) {
-        window.location.href = 'dashboard.html';
+        window.location.replace('dashboard.html');
       }
     } catch (_) {
       showMessage('Tidak dapat memuat profil akun.');
@@ -95,18 +95,22 @@
     }
 
     setLoading(true);
+    let updated = false;
     try {
       const { data: sessionData } = await window.cdeSupabase.auth.getSession();
       if (!sessionData.session) {
-        window.location.href = 'login.html';
+        window.location.replace('login.html');
         return;
       }
 
       const { error } = await window.cdeSupabase.auth.updateUser({ password });
-      if (error) {
-        showMessage('Password gagal diperbarui. Coba lagi.');
+      if (error && error.code !== 'same_password') {
+        showMessage(error.code === 'weak_password'
+          ? 'Password terlalu lemah. Gunakan password yang lebih panjang dan bervariasi.'
+          : 'Password gagal diperbarui. Coba lagi.');
         return;
       }
+      updated = !error;
 
       const profile = await getProfile(sessionData.session.user.id);
       if (!profile) {
@@ -114,12 +118,17 @@
         return;
       }
       if (profile.must_change_password) {
-        showMessage('Status perubahan password belum selesai. Coba lagi.');
+        // same_password + flag masih TRUE = pengguna memakai ulang password lama.
+        showMessage(error
+          ? 'Password baru harus berbeda dari password saat ini.'
+          : 'Status perubahan password belum selesai. Hubungi administrator.');
         return;
       }
-      window.location.href = 'dashboard.html';
+      window.location.replace('dashboard.html');
     } catch (_) {
-      showMessage('Password gagal diperbarui. Coba lagi.');
+      showMessage(updated
+        ? 'Password sudah diperbarui, tetapi profil belum dapat diverifikasi. Muat ulang halaman.'
+        : 'Password gagal diperbarui. Coba lagi.');
     } finally {
       setLoading(false);
     }

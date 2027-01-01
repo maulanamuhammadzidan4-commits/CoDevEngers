@@ -64,7 +64,11 @@
         password
       });
       if (error || !data.user) {
-        showMessage('Username atau password tidak sesuai.');
+        // Masalah jaringan/server bukan berarti kredensial salah.
+        const unavailable = error && (!error.status || error.status === 429 || error.status >= 500);
+        showMessage(unavailable
+          ? 'Layanan login sedang tidak dapat dihubungi. Coba lagi beberapa saat.'
+          : 'Username atau password tidak sesuai.');
         return;
       }
 
@@ -75,7 +79,7 @@
         return;
       }
 
-      window.location.href = profile.must_change_password ? 'change-password.html' : 'dashboard.html';
+      window.location.replace(profile.must_change_password ? 'change-password.html' : 'dashboard.html');
     } catch (error) {
       showMessage('Tidak dapat memproses login. Periksa koneksi lalu coba lagi.');
     } finally {
@@ -90,7 +94,7 @@
       try {
         const profile = await getProfile(data.session.user.id);
         if (profile) {
-          window.location.href = profile.must_change_password ? 'change-password.html' : 'dashboard.html';
+          window.location.replace(profile.must_change_password ? 'change-password.html' : 'dashboard.html');
         }
       } catch (_) {}
     }

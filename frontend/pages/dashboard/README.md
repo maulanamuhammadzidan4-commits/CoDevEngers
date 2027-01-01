@@ -3,7 +3,7 @@
 Lokasi di repo: `frontend/pages/dashboard/`
 
 File utama dashboard:
-- `login.html` — pilih peran (SIMULASI, bukan autentikasi) lalu masuk ke dashboard
+- `login.html` — login username/password lewat Supabase Auth (lihat `docs/AUTHENTICATION.md`)
 - `dashboard.html` — kerangka UI dashboard
 - `assets/js/dashboard.js` — halaman & interaksi; data contoh di LocalStorage `cde_dash_v1`
 - `assets/js/theme.js` — mode terang/gelap, tersimpan di `cde_theme` (default gelap)

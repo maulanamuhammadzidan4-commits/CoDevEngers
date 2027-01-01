@@ -86,7 +86,7 @@
     absensi() {
       const rows = S.att.filter((x) => (isAdmin() || x.nama === ME()) && (!F.from || x.tgl >= F.from) && (!F.st || x.status === F.st) && hit(x.nama, x.ket, x.status)).sort((a, b) => b.tgl.localeCompare(a.tgl));
       const n = (s) => rows.filter((x) => x.status === s).length;
-      return head('Absensi', isAdmin() ? 'Verifikasi laporan kehadiran siswa.' : 'Laporan kehadiran milikmu.', isAdmin() ? '' : '<button class="bp max-sm:w-full" data-act="lapor"><i data-lucide="plus"></i>Lapor absensi</button>') +
+      return head('Absensi', isAdmin() ? 'Verifikasi laporan kehadiran siswa.' : 'Laporan kehadiran milikmu.', !isStudent() ? '' : '<button class="bp max-sm:w-full" data-act="lapor"><i data-lucide="plus"></i>Lapor absensi</button>') +
         `<div class="stagger mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">${stat('Hadir', n('hadir'), 'check', 'ok')}${stat('Izin', n('izin'), 'file-text', 'info')}${stat('Sakit', n('sakit'), 'thermometer', 'warn')}${stat('Alpa', n('alpa'), 'x', 'err')}</div>
         <div class="pnl"><div class="mb-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3"><label class="text-xs text-mute">Mulai tanggal<input type="date" class="inp mt-1" data-chg="from" value="${F.from}"></label>
         <label class="text-xs text-mute">Status<select class="inp mt-1" data-chg="st"><option value="">Semua</option>${['hadir', 'izin', 'sakit', 'alpa'].map((s) => `<option ${F.st === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div>
@@ -98,7 +98,7 @@
       return head('Riwayat Tugas', 'Tugas yang sudah dipublikasikan.', isAdmin() ? '<button class="bp max-sm:w-full" data-act="tadd"><i data-lucide="plus"></i>Tambah tugas</button>' : '') +
         `<div class="mb-4 flex flex-wrap gap-2">${['semua', 'belum', 'proses', 'selesai', 'terlambat'].map((s) => `<button class="bg2 !min-h-9 ${F.task === s ? '!border-sky !text-sky' : ''}" data-act="tfilter" data-v="${s}">${s}</button>`).join('')}</div>
         <div class="stagger grid gap-4 md:grid-cols-2">${rows.map((t) => `<article class="pnl lift flex gap-3 sm:gap-4"><div class="grid h-14 w-14 shrink-0 sm:h-20 sm:w-20 place-items-center rounded-xl bg-ink text-mute" title="Foto tugas (diunggah via backend)"><i data-lucide="image"></i></div><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2">${B(tstat(t), TASK_T[tstat(t)])}<span class="text-xs text-mute">${esc(t.mapel)}</span></div><h3 class="mt-1 font-bold">${esc(t.judul)}</h3><p class="text-sm text-mute">${esc(t.desc)}</p><p class="mt-1 text-xs text-mute">Deadline ${fdate(t.due)}</p>
-        <label class="mt-2 block text-xs text-mute">Ubah status<select class="inp mt-1 !min-h-9" data-chg="tstatus" data-id="${t.id}">${['belum', 'proses', 'selesai'].map((s) => `<option ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div></article>`).join('')}</div>${rows.length ? '' : empty('Tidak ada tugas yang cocok.')}`;
+        <label class="mt-2 block text-xs text-mute${role() === 'walkel' ? ' !hidden' : ''}">Ubah status<select class="inp mt-1 !min-h-9" data-chg="tstatus" data-id="${t.id}">${['belum', 'proses', 'selesai'].map((s) => `<option ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div></article>`).join('')}</div>${rows.length ? '' : empty('Tidak ada tugas yang cocok.')}`;
     },
     deadline() {
       const a = openTasks().filter((t) => hit(t.judul, t.mapel));
@@ -206,7 +206,7 @@
       if (!window.cdeSupabase) { toast('Logout tidak dapat dijalankan.'); return; }
       const { error } = await window.cdeSupabase.auth.signOut();
       if (error) { toast('Logout gagal. Coba lagi.'); return; }
-      window.location.href = 'login.html';
+      window.location.replace('login.html');
     },
     bell: () => { setProfile(false); toast('Notifikasi akan tersedia setelah backend tersambung.'); },
     'modal-close': closeModal,
@@ -262,11 +262,27 @@
   $('#q').addEventListener('input', (e) => { F.q = e.target.value; render(); });
   window.addEventListener('hashchange', () => { F.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); $('#view').focus({ preventScroll: true }); });
 
+  /* Layar pengganti bila akses tidak dapat diverifikasi. Selalu beri jalan keluar. */
+  function blockAccess(title, text) {
+    document.body.classList.remove('auth-checking');
+    document.body.innerHTML = `<main class="mx-auto max-w-xl p-8"><h1 class="text-xl font-bold">${title}</h1><p class="mt-2 text-mute">${text}</p><div class="mt-5 flex gap-3"><button id="auth-retry" type="button" class="bp">Coba lagi</button><button id="auth-exit" type="button" class="bg2">Keluar</button></div></main>`;
+    $('#auth-retry').onclick = () => window.location.reload();
+    $('#auth-exit').onclick = async () => {
+      // scope local: tetap bisa keluar dari perangkat ini
+      if (window.cdeSupabase) await window.cdeSupabase.auth.signOut({ scope: 'local' });
+      window.location.replace('login.html');
+    };
+  }
+
   async function initializeAuth() {
     if (!window.cdeSupabase) {
-      document.body.innerHTML = '<main class="mx-auto max-w-xl p-8"><h1 class="text-xl font-bold">Autentikasi belum tersedia</h1><p class="mt-2">Coba muat ulang halaman.</p></main>';
+      blockAccess('Autentikasi belum tersedia', 'Periksa koneksi lalu muat ulang halaman.');
       return;
     }
+
+    window.cdeSupabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') window.location.replace('login.html');
+    });
 
     const { data } = await window.cdeSupabase.auth.getSession();
     if (!data.session) {
@@ -280,37 +296,30 @@
       .eq('id', data.session.user.id)
       .maybeSingle();
 
-    if (error || !currentProfile) {
-      document.body.classList.remove('auth-checking');
-      document.body.innerHTML = '<main class="mx-auto max-w-xl p-8"><h1 class="text-xl font-bold">Profil tidak ditemukan</h1><p class="mt-2 text-mute">Hubungi administrator untuk memeriksa akun Anda.</p></main>';
+    if (error) {
+      blockAccess('Profil tidak dapat dimuat', 'Periksa koneksi lalu coba lagi.');
       return;
     }
-
+    if (!currentProfile) {
+      blockAccess('Profil tidak ditemukan', 'Hubungi administrator untuk memeriksa akun Anda.');
+      return;
+    }
+    if (!['admin', 'student', 'walkel'].includes(currentProfile.role)) {
+      blockAccess('Peran tidak dikenali', 'Hubungi administrator untuk memeriksa akun Anda.');
+      return;
+    }
     if (currentProfile.must_change_password) {
       window.location.replace('change-password.html');
-      return;
-    }
-
-    if (!['admin', 'student', 'walkel', 'guest'].includes(currentProfile.role)) {
-      document.body.classList.remove('auth-checking');
-      document.body.innerHTML = '<main class="mx-auto max-w-xl p-8"><h1 class="text-xl font-bold">Peran tidak dikenali</h1><p class="mt-2 text-mute">Hubungi administrator untuk memeriksa akun Anda.</p></main>';
-      return;
-    }
-
-    if (currentProfile.role === 'guest') {
-      await window.cdeSupabase.auth.signOut();
-      window.location.replace('login.html');
       return;
     }
 
     profile = currentProfile;
     document.body.classList.remove('auth-checking');
     render();
-
-    window.cdeSupabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') window.location.replace('login.html');
-    });
   }
+
+  // Halaman yang dipulihkan dari cache tombol Kembali harus diverifikasi ulang.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); });
 
   initializeAuth();
 })();
