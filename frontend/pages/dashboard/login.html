@@ -2,43 +2,139 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CoDevEnger — Masuk Anggota</title>
   <script src="assets/js/theme.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config={theme:{extend:{colors:{ink:'rgb(var(--ink)/<alpha-value>)',panel:'rgb(var(--panel)/<alpha-value>)',line:'rgb(var(--line)/<alpha-value>)',snow:'rgb(var(--snow)/<alpha-value>)',mute:'rgb(var(--mute)/<alpha-value>)',sky:'rgb(var(--sky)/<alpha-value>)',brand:'#C81D25'},fontFamily:{sans:['Poppins','system-ui','sans-serif']}}}}</script>
   <link rel="stylesheet" href="assets/css/dashboard.css">
+  <style>
+    /* Halaman login: layout referensi + animasi Spider-Man. Warna mengikuti token tema (gelap/terang). */
+    html,body{overflow-x:hidden}
+    .lg-wrap{position:relative;display:flex;width:100%;min-height:100vh;min-height:100svh;align-items:flex-start;justify-content:center;padding:clamp(208px,calc(40vw + 36px),236px) 16px max(24px,env(safe-area-inset-bottom))}
+    .lg-card{position:relative;z-index:2;width:100%;max-width:500px;border:2px solid rgb(var(--sky)/.28);border-radius:26px;background:rgb(var(--panel)/.55);padding:28px clamp(20px,5vw,32px) 26px}
+    .lg-card h1{text-align:center;font-size:clamp(1.625rem,6vw,1.875rem);font-weight:700;line-height:1.2}
+    .lg-sub{margin-top:6px;text-align:center;font-size:.875rem;line-height:1.5;color:rgb(var(--sky))}
+    .lg-label{display:block;font-size:1rem;font-weight:600;color:rgb(var(--sky))}
+    .lg-field{position:relative;margin-top:8px;display:flex;align-items:center;height:52px;min-height:52px;border:1px solid rgb(var(--sky)/.35);border-radius:14px;background:rgb(var(--ink)/.7);transition:border-color .2s,box-shadow .2s}
+    .lg-field:focus-within{border-color:rgb(var(--sky));box-shadow:0 0 0 3px rgb(var(--sky)/.2)}
+    .lg-field>i,.lg-field>svg.lucide{position:absolute;top:50%;left:14px;display:block;width:20px;height:20px;transform:translateY(-50%);color:rgb(var(--mute));pointer-events:none}
+    .lg-field input{flex:1;min-width:0;width:100%;height:52px;border:0;outline:0;background:transparent;color:rgb(var(--snow));font:inherit;font-size:16px;font-weight:400;padding:0 14px 0 46px}
+    .lg-field input[type="password"]::-ms-reveal,.lg-field input[type="password"]::-ms-clear{display:none}
+    .lg-field input::placeholder{color:rgb(var(--mute)/.8)}
+    .lg-field #toggle-password{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:rgb(var(--sky));cursor:pointer}
+    .lg-field #toggle-password:hover{background:rgb(var(--sky)/.12)}
+    .lg-field #toggle-password svg{width:22px;height:22px}
+    .lg-field.has-toggle input{padding-right:54px}
+    #login-submit{width:100%;min-height:52px;border:1px solid rgb(var(--sky)/.5);border-radius:999px;background:color-mix(in srgb,rgb(var(--sky)) 30%,rgb(var(--panel)));color:rgb(var(--snow));font:700 1.125rem/1 Poppins,system-ui,sans-serif;cursor:pointer;transition:filter .2s,transform .1s}
+    #login-submit:hover{filter:brightness(1.15)}
+    #login-submit:active{transform:scale(.99)}
+    #login-submit:disabled{opacity:.6;cursor:wait}
+    .lg-guest{display:block;text-align:center;font-size:.875rem;color:rgb(var(--sky));text-decoration:underline;padding:6px}
+    :where(a,button,input):focus-visible{outline:2px solid rgb(var(--sky));outline-offset:2px}
+
+    /* Tombol tema (kanan atas): lingkaran ber-border biru seperti referensi */
+    .lg-theme{position:fixed;z-index:20;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex}
+    .lg-theme button{display:grid;place-items:center;width:46px;height:46px;min-width:46px;padding:0;border:2px solid rgb(var(--sky)/.35);border-radius:50%;background:rgb(var(--panel)/.55);color:rgb(var(--sky));font-size:18px;line-height:1;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+    .lg-theme button:hover{border-color:rgb(var(--sky));background:rgb(var(--sky)/.14)}
+    .lg-theme button:active{transform:scale(.94)}
+    .lg-theme svg{width:20px;height:20px}
+
+    /* ===== Spider-Man ===== */
+    .spider{position:fixed;top:0;left:50%;z-index:1;width:clamp(112px,28vw,140px);pointer-events:none;
+      --rest:0px;--up:-100%;
+      transform:translate(-50%,var(--rest));
+      animation:spider-drop 2.4s cubic-bezier(.22,.9,.3,1) .15s both}
+    .spider .sway{transform-origin:50% 0;animation:spider-sway 5s ease-in-out 2.6s infinite}
+    .spider img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+    /* tali tambahan di atas gambar agar jaring selalu tersambung ke tepi atas layar */
+    .spider .thread{position:absolute;left:calc(50% - 1px);bottom:calc(100% - 2px);width:2px;height:100vh;
+      background:repeating-linear-gradient(#e9eef8 0 5px,#c81d25 5px 9px);opacity:.9}
+    .spider.is-up{animation:none;transform:translate(-50%,-110%);transition:transform 1.1s cubic-bezier(.5,0,.25,1)}
+    .spider.is-down{animation:none;transform:translate(-50%,0);transition:transform 1.6s cubic-bezier(.34,1.45,.5,1)}
+    @keyframes spider-drop{
+      0%{transform:translate(-50%,-105%)}
+      55%{transform:translate(-50%,3%)}
+      72%{transform:translate(-50%,-1.5%)}
+      86%{transform:translate(-50%,.8%)}
+      100%{transform:translate(-50%,0)}}
+    @keyframes spider-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+    .spider.is-up .sway{animation-play-state:paused}
+
+    @media (min-width:960px){
+      .lg-wrap{width:min(100%,1280px);margin-inline:auto;align-items:center;justify-content:flex-end;padding:32px clamp(40px,7vw,96px)}
+      .lg-card{max-width:500px}
+      .spider{left:clamp(24px,calc((100vw - 1200px)/2 + 96px),320px);width:clamp(280px,28vw,440px);transform:translate(0,0);animation-name:spider-drop-d}
+      .spider.is-up{transform:translate(0,-110%)}
+      .spider.is-down{transform:translate(0,0)}
+    }
+    @keyframes spider-drop-d{
+      0%{transform:translateY(-105%)}55%{transform:translateY(3%)}72%{transform:translateY(-1.5%)}86%{transform:translateY(.8%)}100%{transform:translateY(0)}}
+    @media (max-height:700px) and (min-width:960px){.spider{width:clamp(220px,22vw,320px)}}
+    @media (prefers-reduced-motion:reduce){
+      .spider,.spider .sway{animation:none!important}
+      .spider.is-up,.spider.is-down{transition-duration:.01s}}
+  </style>
 </head>
 <body class="min-h-screen bg-ink font-sans text-snow">
-  <div class="absolute right-4 top-4"><script>document.write(CDE_THEME.btn())</script></div>
-  <main class="mx-auto grid min-h-screen max-w-[900px] items-center gap-8 px-4 py-10 md:grid-cols-2">
-    <div class="relative hidden h-[420px] overflow-hidden rounded-3xl bg-[#05070f] md:block">
-      <img src="assets/images/spiderman.webp" alt="Ilustrasi Spider-Man" class="h-full w-full object-cover object-[50%_20%]">
-    </div>
-    <section class="rounded-3xl border border-line bg-panel p-6 sm:p-8">
-      <h1 class="text-2xl font-bold">Masuk Anggota</h1>
-      <p class="mt-2 text-mute">Gunakan username akun CoDevEnger.</p>
+  <div class="lg-theme">
+    <button type="button" data-theme-toggle class="themebtn" aria-label="Beralih ke mode terang" title="Mode gelap aktif">
+      <svg class="i-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="i-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+
+  <div id="spider" class="spider" aria-hidden="true">
+    <div class="thread"></div>
+    <div class="sway"><img src="assets/images/contoh.png" alt="" width="332" height="763" decoding="async"></div>
+  </div>
+
+  <main class="lg-wrap">
+    <section class="lg-card">
+      <h1>Welcome Back</h1>
+      <p class="lg-sub">Masuk dengan akun CoDevEngers</p>
       <form id="login-form" class="mt-6 grid gap-4" novalidate>
-        <label class="text-sm text-mute" for="username">Username
-          <input id="username" name="username" class="inp mt-1" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="contoh: nama.siswa">
-        </label>
-        <label class="text-sm text-mute" for="password">Password
-          <span class="mt-1 flex gap-2">
-            <input id="password" name="password" type="password" class="inp" autocomplete="current-password" required>
-            <button id="toggle-password" type="button" class="bg2 shrink-0 !px-3" aria-label="Tampilkan password" aria-pressed="false"><i data-lucide="eye"></i></button>
+        <label class="lg-label" for="username">Username
+          <span class="lg-field">
+            <i data-lucide="user"></i>
+            <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="username">
           </span>
         </label>
-        <p id="login-message" class="min-h-5 text-sm text-err" role="alert" aria-live="polite"></p>
-        <button id="login-submit" type="submit" class="bp w-full">Masuk</button>
-        <a href="../landing/index.html" class="px-1 pt-2 text-sm text-mute underline">Kembali ke mode pengunjung</a>
+        <label class="lg-label" for="password">Password
+          <span class="lg-field has-toggle">
+            <i data-lucide="lock"></i>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="password">
+            <button id="toggle-password" type="button" aria-label="Tampilkan password" aria-pressed="false"><i data-lucide="eye"></i></button>
+          </span>
+        </label>
+        <p id="login-message" class="text-sm text-err" role="alert" aria-live="polite"></p>
+        <button id="login-submit" type="submit">Login</button>
+        <a href="../landing/index.html" class="lg-guest">Masuk Sebagai Pengunjung</a>
       </form>
     </section>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/auth-login.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <script>if (window.lucide) window.lucide.createIcons();</script>
+  <script>
+    /* Animasi Spider-Man: naik saat password aktif/terisi, turun lagi bila kosong & tidak fokus. */
+    (function () {
+      var spider = document.getElementById('spider'), pw = document.getElementById('password');
+      if (!spider || !pw) return;
+      var dropTimer = setTimeout(function () { spider.classList.add('is-down'); }, 3200); // setelah animasi masuk selesai
+      function up() { clearTimeout(dropTimer); spider.classList.remove('is-down'); spider.classList.add('is-up'); }
+      function down() { spider.classList.remove('is-up'); spider.classList.add('is-down'); }
+      function sync() { (document.activeElement === pw || pw.value !== '') ? up() : down(); }
+      ['focus', 'pointerdown', 'input'].forEach(function (e) { pw.addEventListener(e, up); });
+      pw.addEventListener('input', function () { if (pw.value === '' && document.activeElement !== pw) down(); });
+      pw.addEventListener('blur', function () { setTimeout(sync, 0); });
+      // autofill browser mengisi password tanpa event input
+      setTimeout(function () { if (pw.value !== '') up(); }, 600);
+    })();
+  </script>
 </body>
 </html>
