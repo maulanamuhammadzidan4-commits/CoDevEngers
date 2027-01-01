@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 Assignment MVP hardening (not deployed)
+- Class-scoped assignment access, archived immutability, `archive_assignment`, photo bucket and upload guard.
+- `profiles.class_id` can no longer be changed by signed-in users.
+
 ## 2027-01-01 Assignment MVP backend, M2-M4 (not deployed)
 - Added three migrations, local tests and [ASSIGNMENT_BACKEND_IMPLEMENTATION.md](ASSIGNMENT_BACKEND_IMPLEMENTATION.md).
 - Client DELETE on `assignments` is revoked.
