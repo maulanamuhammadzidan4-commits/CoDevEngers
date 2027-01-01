@@ -19,7 +19,8 @@ docs/                       This documentation
 | Member | Responsibility |
 |---|---|
 | Zidan | Project manager, architecture, backend, database |
-| Fazril | Web frontend |
+| Fazril | Web frontend (Dashboard ) |
+| Kayla | Web frontend (Landing page) |
 | Nadzila | Android |
 | Claude | Supabase Auth integration assistant |
 

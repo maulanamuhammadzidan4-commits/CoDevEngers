@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 Assignment MVP backend, M2-M4 (not deployed)
+- Added three migrations, local tests and [ASSIGNMENT_BACKEND_IMPLEMENTATION.md](ASSIGNMENT_BACKEND_IMPLEMENTATION.md).
+- Client DELETE on `assignments` is revoked.
+
 ## 2027-01-01 (based on commit a97e87f)
 | Change | File (under `frontend/pages/dashboard/`) | Reason |
 |---|---|---|
